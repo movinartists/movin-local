@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Movin' Local · Providence creative map, feed & spotlight</title>
+<meta name="description" content="Find Providence artists, vendors, venues, detailers, shoe cleaners, handymen and local businesses. Map, feed, messages and spotlight. Prototype by Movin' Artists Market.">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231A6AFF'/%3E%3Cpath d='M14 46V18l18 16 18-16v28' fill='none' stroke='white' stroke-width='7' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <a class="brand" href="#/spotlight" aria-label="Movin' Local home">
+      <span class="brand-mark">M</span>
+      <span class="brand-text"><b>Movin'</b> Local<small>by Movin' Artists Market</small></span>
+    </a>
+    <nav class="tabs" aria-label="Main">
+      <a href="#/map" data-tab="map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><span>Map</span></a>
+      <a href="#/feed" data-tab="feed"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 9h18M9 21V9"/></svg><span>Feed</span></a>
+      <a href="#/spotlight" data-tab="spotlight" class="tab-spot"><svg viewBox="0 0 24 24"><path d="m12 2 2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg><span>Spotlight</span></a>
+      <a href="#/messages" data-tab="messages"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/></svg><span>Messages</span><i class="badge" id="unreadBadge" hidden></i></a>
+    </nav>
+    <div class="rail-foot">
+      <span class="proto-pill">Prototype · example listings</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <a class="brand brand-sm" href="#/spotlight"><span class="brand-mark">M</span><span class="brand-text"><b>Movin'</b> Local</span></a>
+      <span class="proto-pill">Prototype · example listings</span>
+    </header>
+
+    <!-- MAP -->
+    <section class="view" id="view-map" data-view="map">
+      <div class="map-wrap">
+        <div class="map-panel">
+          <div class="map-head">
+            <h1 class="h-display">Find it <em>local.</em></h1>
+            <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="mapSearch" type="search" placeholder="Search artists, sneakers, DJs, Olneyville…" autocomplete="off"></label>
+            <div class="chips" id="mapChips"></div>
+          </div>
+          <div class="results" id="mapResults"></div>
+        </div>
+        <div class="map-box">
+          <div id="map" aria-label="Map of Providence listings"></div>
+          <button class="locate" id="recenter" title="Re-center on Providence"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg></button>
+          <div class="map-count" id="mapCount"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEED -->
+    <section class="view" id="view-feed" data-view="feed">
+      <div class="feed-wrap">
+        <div class="feed-head">
+          <h1 class="h-display">The <em>Feed</em></h1>
+          <p class="muted">What Providence makers are up to right now.</p>
+        </div>
+        <form class="composer" id="composer">
+          <div class="composer-top">
+            <div class="av av-me">You</div>
+            <textarea id="postText" rows="2" maxlength="400" placeholder="Share a drop, a gig, a before/after…"></textarea>
+          </div>
+          <div class="composer-preview" id="postPreview" hidden></div>
+          <div class="composer-bar">
+            <label class="tool" title="Add a photo"><input type="file" id="postImage" accept="image/*" hidden><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-8 7"/></svg><span>Photo</span></label>
+            <button type="button" class="tool" id="postArt" title="Add generated art"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.5s-.8-1.2-.8-2.2c0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.3-4-7.8-9-7.8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/></svg><span>Art</span></button>
+            <select id="postCat" aria-label="Category tag"></select>
+            <button class="btn btn-primary" type="submit">Post</button>
+          </div>
+        </form>
+        <div class="chips chips-feed" id="feedChips"></div>
+        <div class="posts" id="posts"></div>
+      </div>
+    </section>
+
+    <!-- MESSAGES -->
+    <section class="view" id="view-messages" data-view="messages">
+      <div class="msg-wrap" id="msgWrap">
+        <div class="inbox">
+          <div class="inbox-head">
+            <h1 class="h-display">Messages</h1>
+            <button class="btn btn-ghost" id="newMsg"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New</button>
+          </div>
+          <div class="threads" id="threads"></div>
+        </div>
+        <div class="thread" id="thread">
+          <div class="thread-empty">
+            <div class="big-ico"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/></svg></div>
+            <h2>Pick a conversation</h2>
+            <p class="muted">Or tap “Message” on any listing to start one.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SPOTLIGHT -->
+    <section class="view" id="view-spotlight" data-view="spotlight">
+      <div class="spot-wrap">
+        <div class="hero" id="hero"></div>
+        <div class="spot-strip">
+          <h2 class="h-sec">Featured <em>spots</em></h2>
+          <div class="feat-row" id="featRow"></div>
+        </div>
+        <div class="timeline" id="timeline"></div>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section class="view" id="view-profile" data-view="profile"></section>
+  </main>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-card">
+    <div class="sheet-head"><h3>New message</h3><button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="pickSearch" type="search" placeholder="Search listings"></label>
+    <div class="pick-list" id="pickList"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
