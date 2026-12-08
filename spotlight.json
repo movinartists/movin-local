@@ -1,0 +1,25 @@
+{
+  "_howto": "Edit this file to change what Spotlight pushes. 'featured' = the big rotating hero (listing ids from listings.json). 'events' = timeline items. 'when' accepts {start: ISO date}, {startsInHours: n}, {tonight: 'HH:MM'}, {weekday: 'fri|sat|sun|...', time: 'HH:MM'} or {dayOffset: n, time: 'HH:MM'}. Set featured:true on an event to give it the Featured badge.",
+  "rotateSeconds": 6,
+  "featured": [
+    {"listing": "mara-okafor", "kicker": "Artist of the week", "headline": "Painting the West End, one elder at a time", "event": "e1"},
+    {"listing": "blackstone-stage", "kicker": "This weekend", "headline": "40 makers. Two stages. Free.", "event": "e6"},
+    {"listing": "dj-saltwater", "kicker": "Tonight", "headline": "Low Tide Sessions at The Foundry Room", "event": "e3"},
+    {"listing": "sole-revival", "kicker": "Featured shop", "headline": "Drop off Monday. Flex by Friday.", "event": "e7"},
+    {"listing": "lantern-loaf", "kicker": "Local favorite", "headline": "The focaccia drop that sells out by noon", "event": null}
+  ],
+  "events": [
+    {"id": "e1", "title": "Live mural painting", "listing": "mara-okafor", "venue": "warehouse-9", "when": {"startsInHours": -1}, "durationHours": 4, "featured": true, "blurb": "Watch wall #6 come to life. Extra rollers for anyone who wants to help."},
+    {"id": "e2", "title": "Lunch-to-late at the river", "listing": "arepa-wagon", "when": {"startsInHours": -2}, "durationHours": 7, "featured": false, "blurb": "Arepas, cachapas and fresh papelón con limón."},
+    {"id": "e3", "title": "Low Tide Sessions", "listing": "dj-saltwater", "venue": "foundry-room", "when": {"tonight": "21:00"}, "durationHours": 4, "featured": true, "blurb": "Amapiano and Afro house till close. First 50 get a free tote."},
+    {"id": "e4", "title": "Rooftop jazz & soul", "listing": "brassline", "venue": "skylight", "when": {"tonight": "19:30"}, "durationHours": 3, "featured": false, "blurb": "Two sets under the heaters. No cover before 8."},
+    {"id": "e5", "title": "Open clay night", "listing": "theo-lin", "when": {"tonight": "18:00"}, "durationHours": 3, "featured": false, "blurb": "Beginners welcome. Clay and glaze included."},
+    {"id": "e6", "title": "Weekend Maker Market", "listing": "blackstone-stage", "when": {"weekday": "sat", "time": "11:00"}, "durationHours": 6, "featured": true, "blurb": "40 local vendors, live music and a flower wall by Bloom Cart Florals."},
+    {"id": "e7", "title": "Sneaker Clean Clinic", "listing": "sole-revival", "when": {"weekday": "sat", "time": "13:00"}, "durationHours": 3, "featured": true, "blurb": "Bring one pair, learn the pro clean, leave with a kit."},
+    {"id": "e8", "title": "Sunday Thrift Swap", "listing": "sunday-thrift", "when": {"weekday": "sun", "time": "12:00"}, "durationHours": 5, "featured": false, "blurb": "Bring 5 pieces, take 5 pieces. Racks restocked hourly."},
+    {"id": "e9", "title": "Friday Night Portraits", "listing": "rosa-vega", "venue": "warehouse-9", "when": {"weekday": "fri", "time": "18:00"}, "durationHours": 3, "featured": false, "blurb": "$25 mini-portrait sessions with a painted backdrop by Mara Okafor."},
+    {"id": "e10", "title": "Ceramic coating demo day", "listing": "ceramic-coast", "when": {"dayOffset": 2, "time": "10:00"}, "durationHours": 4, "featured": false, "blurb": "See a full coating go on, ask anything, get 15% off bookings."},
+    {"id": "e11", "title": "Drywall patching 101", "listing": "two-hands", "when": {"dayOffset": 3, "time": "17:30"}, "durationHours": 1.5, "featured": false, "blurb": "Free hands-on workshop. Coffee from Halfmoon on us."},
+    {"id": "e12", "title": "Botanical flash day", "listing": "inkwell-ivy", "when": {"dayOffset": 4, "time": "12:00"}, "durationHours": 6, "featured": true, "blurb": "Walk-ins only. 30 designs, first come first served."}
+  ]
+}
