@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Movin' Local · Providence creative map, feed & spotlight</title>
-<meta name="description" content="Find Providence artists, vendors, venues, detailers, shoe cleaners, handymen and local businesses. Map, feed, messages and spotlight. Prototype by Movin' Artists Market.">
+<meta name="description" content="Find Providence artists, vendors, venues, detailers, shoe cleaners, handymen and local businesses. Map, feed, messages and spotlight. By Movin' Artists Market.">
 <meta name="theme-color" content="#0a0a0f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231A6AFF'/%3E%3Cpath d='M14 46V18l18 16 18-16v28' fill='none' stroke='white' stroke-width='7' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<link rel="stylesheet" href="app.css?v=3">
+<link rel="stylesheet" href="app.css?v=4">
 </head>
 <body>
 <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
@@ -21,7 +21,7 @@
   </div>
   <div class="drawer-acct" data-acct></div>
   <div class="menu-body" data-menu></div>
-  <div class="drawer-foot"><span class="proto-pill">Prototype · example listings</span></div>
+  <div class="drawer-foot"><span class="proto-pill">Beta · map includes example listings</span></div>
 </aside>
 
 <div class="app">
@@ -39,14 +39,14 @@
     </nav>
     <div class="rail-menu" data-menu></div>
     <div class="rail-foot">
-      <span class="proto-pill">Prototype · example listings</span>
+      <span class="proto-pill">Beta · map includes example listings</span>
     </div>
   </aside>
 
   <main class="main">
     <header class="topbar">
       <a class="brand brand-sm" href="#/spotlight"><span class="brand-mark">M</span><span class="brand-text"><b>Movin'</b> Local</span></a>
-      <span class="proto-pill"><span class="pl-full">Prototype · </span>example listings</span>
+      <span class="proto-pill"><span class="pl-full">Beta · </span>incl. example listings</span>
       <a class="icon-btn acct-btn" id="topAcct" href="#/join" aria-label="Sign up or log in"></a>
       <button class="icon-btn burger" id="menuBtn" aria-label="Open menu" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </header>
@@ -142,20 +142,13 @@
 <div class="sheet" id="sheet" hidden>
   <div class="sheet-card">
     <div class="sheet-head"><h3>New message</h3><button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-    <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="pickSearch" type="search" placeholder="Search listings"></label>
+    <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="pickSearch" type="search" placeholder="Search members"></label>
     <div class="pick-list" id="pickList"></div>
-  </div>
-</div>
-<div class="sheet" id="acctSheet" hidden>
-  <div class="sheet-card">
-    <div class="sheet-head"><h3>Switch account</h3><button class="icon-btn" data-close-acct aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-    <div class="pick-list" id="acctList"></div>
-    <div class="sheet-foot"><button class="btn btn-ghost" data-other-login>Log in to another</button><button class="btn btn-primary" data-new-acct>Create new account</button></div>
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script src="app.js?v=3"></script>
+<script type="module" src="app.js?v=4"></script>
 </body>
 </html>
