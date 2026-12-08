@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<link rel="stylesheet" href="app.css?v=2">
+<link rel="stylesheet" href="app.css?v=3">
 </head>
 <body>
 <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
@@ -19,6 +19,7 @@
     <a class="brand" href="#/spotlight"><span class="brand-mark">M</span><span class="brand-text"><b>Movin'</b> Local<small>by Movin' Artists Market</small></span></a>
     <button class="icon-btn" data-menu-close aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
+  <div class="drawer-acct" data-acct></div>
   <div class="menu-body" data-menu></div>
   <div class="drawer-foot"><span class="proto-pill">Prototype · example listings</span></div>
 </aside>
@@ -29,6 +30,7 @@
       <span class="brand-mark">M</span>
       <span class="brand-text"><b>Movin'</b> Local<small>by Movin' Artists Market</small></span>
     </a>
+    <div class="rail-acct" data-acct></div>
     <nav class="tabs" aria-label="Main">
       <a href="#/map" data-tab="map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><span>Map</span></a>
       <a href="#/feed" data-tab="feed"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 9h18M9 21V9"/></svg><span>Feed</span></a>
@@ -45,6 +47,7 @@
     <header class="topbar">
       <a class="brand brand-sm" href="#/spotlight"><span class="brand-mark">M</span><span class="brand-text"><b>Movin'</b> Local</span></a>
       <span class="proto-pill"><span class="pl-full">Prototype · </span>example listings</span>
+      <a class="icon-btn acct-btn" id="topAcct" href="#/join" aria-label="Sign up or log in"></a>
       <button class="icon-btn burger" id="menuBtn" aria-label="Open menu" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </header>
 
@@ -75,6 +78,7 @@
           <p class="muted">What Providence makers are up to right now.</p>
         </div>
         <form class="composer" id="composer">
+          <div class="compose-as" id="composeAs"></div>
           <div class="composer-top">
             <div class="av av-me">You</div>
             <textarea id="postText" rows="2" maxlength="400" placeholder="Share a drop, a gig, a before/after…"></textarea>
@@ -117,6 +121,7 @@
       <div class="spot-wrap">
         <div class="hero" id="hero"></div>
         <div class="explore" id="explore"></div>
+        <div class="foryou" id="forYou"></div>
         <div class="spot-strip">
           <h2 class="h-sec">Featured <em>spots</em></h2>
           <div class="feat-row" id="featRow"></div>
@@ -124,6 +129,10 @@
         <div class="timeline" id="timeline"></div>
       </div>
     </section>
+
+    <!-- AUTH + ACCOUNT -->
+    <section class="view" id="view-auth" data-view="auth"></section>
+    <section class="view" id="view-account" data-view="account"></section>
 
     <!-- PROFILE -->
     <section class="view" id="view-profile" data-view="profile"></section>
@@ -137,9 +146,16 @@
     <div class="pick-list" id="pickList"></div>
   </div>
 </div>
+<div class="sheet" id="acctSheet" hidden>
+  <div class="sheet-card">
+    <div class="sheet-head"><h3>Switch account</h3><button class="icon-btn" data-close-acct aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="pick-list" id="acctList"></div>
+    <div class="sheet-foot"><button class="btn btn-ghost" data-other-login>Log in to another</button><button class="btn btn-primary" data-new-acct>Create new account</button></div>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
