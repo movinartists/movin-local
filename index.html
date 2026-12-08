@@ -10,9 +10,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<link rel="stylesheet" href="app.css?v=1">
+<link rel="stylesheet" href="app.css?v=2">
 </head>
 <body>
+<div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Menu" aria-hidden="true">
+  <div class="drawer-head">
+    <a class="brand" href="#/spotlight"><span class="brand-mark">M</span><span class="brand-text"><b>Movin'</b> Local<small>by Movin' Artists Market</small></span></a>
+    <button class="icon-btn" data-menu-close aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="menu-body" data-menu></div>
+  <div class="drawer-foot"><span class="proto-pill">Prototype · example listings</span></div>
+</aside>
+
 <div class="app">
   <aside class="rail">
     <a class="brand" href="#/spotlight" aria-label="Movin' Local home">
@@ -25,6 +35,7 @@
       <a href="#/spotlight" data-tab="spotlight" class="tab-spot"><svg viewBox="0 0 24 24"><path d="m12 2 2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg><span>Spotlight</span></a>
       <a href="#/messages" data-tab="messages"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/></svg><span>Messages</span><i class="badge" id="unreadBadge" hidden></i></a>
     </nav>
+    <div class="rail-menu" data-menu></div>
     <div class="rail-foot">
       <span class="proto-pill">Prototype · example listings</span>
     </div>
@@ -33,7 +44,8 @@
   <main class="main">
     <header class="topbar">
       <a class="brand brand-sm" href="#/spotlight"><span class="brand-mark">M</span><span class="brand-text"><b>Movin'</b> Local</span></a>
-      <span class="proto-pill">Prototype · example listings</span>
+      <span class="proto-pill"><span class="pl-full">Prototype · </span>example listings</span>
+      <button class="icon-btn burger" id="menuBtn" aria-label="Open menu" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </header>
 
     <!-- MAP -->
@@ -104,6 +116,7 @@
     <section class="view" id="view-spotlight" data-view="spotlight">
       <div class="spot-wrap">
         <div class="hero" id="hero"></div>
+        <div class="explore" id="explore"></div>
         <div class="spot-strip">
           <h2 class="h-sec">Featured <em>spots</em></h2>
           <div class="feat-row" id="featRow"></div>
@@ -127,6 +140,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

@@ -16,6 +16,7 @@ const ICONS={
   venues:'<path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-3a2 2 0 0 0 0-4zM14 6v14" />'
 };
 const I={
+  
   pin:'<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>',
   clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   ig:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".5"/></svg>',
@@ -89,17 +90,21 @@ Promise.all([fetch('listings.json').then(r=>r.json()),fetch('spotlight.json').th
   S.L=d.listings;S.L.forEach(l=>S.by[l.id]=l);
   S.seedPosts=d.posts;S.spot=sp;
   seedThreads();
-  buildChips();buildComposer();
+  buildChips();buildComposer();buildMenus();
+  $('#menuBtn').onclick=openDrawer;$('#drawerBackdrop').onclick=closeDrawer;$$('[data-menu-close]').forEach(b=>b.onclick=closeDrawer);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
   window.addEventListener('hashchange',route);route();
   setInterval(tick,1000);
 }).catch(e=>{console.error(e);document.querySelector('.main').insertAdjacentHTML('afterbegin','<p style="padding:20px">Could not load data.</p>')});
 
 /* ---------- router ---------- */
 function route(){
+  closeDrawer();
   const h=location.hash.replace(/^#\/?/,'')||'spotlight';const [v,id]=h.split('/');
   const view=['map','feed','messages','spotlight','p'].includes(v)?v:'spotlight';
   $$('.view').forEach(x=>x.classList.toggle('on',x.dataset.view===(view==='p'?'profile':view)));
   $$('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.tab===view));
+  updateMenuActive(view,id);
   if(view!=='spotlight')stopHero();
   if(view==='map')showMap(id);
   else if(view==='feed')renderFeed();
@@ -116,9 +121,11 @@ function buildChips(){
   const all=`<button class="chip on" data-cat="all" style="--c:#fff;--ink:#000">All</button>`;
   $('#mapChips').innerHTML=all+S.cats.map(c=>chipHTML(c)).join('');
   $('#mapChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const id=b.dataset.cat;
-    if(id==='all')S.mapFilter.clear();else S.mapFilter.has(id)?S.mapFilter.delete(id):S.mapFilter.add(id);
-    $$('#mapChips .chip').forEach(x=>x.classList.toggle('on',x.dataset.cat==='all'?S.mapFilter.size===0:S.mapFilter.has(x.dataset.cat)));
-    applyMapFilter();});
+    S.q='';$('#mapSearch').value='';
+    const cur=location.hash.replace(/^#\/?/,'');
+    if(id==='all'){if(cur==='map')showMap();else location.hash='#/map'}
+    else if(cur==='map/'+id)showMap(id);
+    else location.hash='#/map/'+id;});
   $('#mapSearch').addEventListener('input',e=>{S.q=e.target.value.trim().toLowerCase();applyMapFilter()});
   $('#feedChips').innerHTML=all+S.cats.map(c=>chipHTML(c)).join('');
   $('#feedChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S.feedFilter=b.dataset.cat==='all'?null:b.dataset.cat;
@@ -127,7 +134,7 @@ function buildChips(){
 
 /* ---------- MAP ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;e.preventDefault();
-    const id=b.dataset.id;if(b.dataset.act==='msg')location.hash='#/messages/'+id;else if(b.dataset.act==='prof')location.hash='#/p/'+id;else if(b.dataset.act==='onmap')location.hash='#/map/'+id;});
+    const id=b.dataset.id;if(b.dataset.act==='msg')location.hash='#/messages/'+id;else if(b.dataset.act==='prof')location.hash='#/p/'+id;else if(b.dataset.act==='onmap'){const onMapView=$('#view-map').classList.contains('on');const same=onMapView&&S.sel===id&&S.markers[id]&&S.markers[id].isPopupOpen();closeDrawer();if(same||(onMapView&&decodeURIComponent(location.hash).replace(/^#\/?/,'')==='map/'+id)){if(S.map)select(id,true)}else location.hash='#/map/'+id}});
 
 const PVD=[41.8236,-71.4222];
 function initMap(){
@@ -157,7 +164,7 @@ function matches(l){
   if(!S.q)return true;
   return [l.name,l.hood,l.blurb,C(l).label,...(l.tags||[])].join(' ').toLowerCase().includes(S.q);
 }
-function applyMapFilter(){
+function applyMapFilter(fit=true){
   const vis=S.L.filter(matches);
   S.L.forEach(l=>{const m=S.markers[l.id];if(!m)return;const on=vis.includes(l);if(on&&!S.map.hasLayer(m))m.addTo(S.map);if(!on&&S.map.hasLayer(m))m.remove();});
   $('#mapResults').innerHTML=vis.length?vis.map(l=>`<div class="lcard${S.sel===l.id?' sel':''}" data-id="${l.id}" style="${cvars(l)}">
@@ -165,7 +172,7 @@ function applyMapFilter(){
      <div class="meta"><span class="tag"><i></i>${esc(C(l).short)} · ${esc(l.hood)}</span><h4>${esc(l.name)}</h4><p>${esc(l.blurb)}</p></div></div>`).join('')
      :`<div class="empty-res">No listings match. Try another category or search.</div>`;
   $('#mapCount').textContent=`${vis.length} of ${S.L.length} listings`;
-  if(vis.length&&(S.q||S.mapFilter.size)&&S.map){const b=L.latLngBounds(vis.map(l=>[l.lat,l.lng]));S.map.flyToBounds(b,{padding:[60,60],maxZoom:15,duration:.6})}
+  if(fit&&vis.length&&(S.q||S.mapFilter.size)&&S.map){const b=L.latLngBounds(vis.map(l=>[l.lat,l.lng]));S.map.flyToBounds(b,{padding:[60,60],maxZoom:15,duration:.6})}
 }
 function setSel(id){
   if(S.sel&&S.markers[S.sel]){const el=S.markers[S.sel].getElement();el&&el.querySelector('.pin')?.classList.remove('sel')}
@@ -175,14 +182,60 @@ function setSel(id){
 }
 function select(id,fly){
   const l=S.by[id];if(!l)return;setSel(id);
-  const card=$(`#mapResults .lcard[data-id="${id}"]`);card&&card.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+  const card=$(`#mapResults .lcard[data-id="${id}"]`);if(card){const box=$('#mapResults');const horiz=box.scrollWidth>box.clientWidth+4;box.scrollTo(horiz?{left:card.offsetLeft-(box.clientWidth-card.offsetWidth)/2,behavior:'smooth'}:{top:card.offsetTop-box.clientHeight/2+card.offsetHeight/2,behavior:'smooth'})}
   const m=S.markers[id];if(!m)return;
   if(!S.map.hasLayer(m))m.addTo(S.map);
-  if(fly){S.map.flyTo([l.lat,l.lng],Math.max(S.map.getZoom(),15),{duration:.6});S.map.once('moveend',()=>m.openPopup())}
+  if(fly)focusListing(l,m);
+}
+function focusListing(l,m){
+  clearTimeout(focusListing._t);
+  const open=()=>{focusListing._t=setTimeout(()=>m.openPopup(),80)};
+  const tgt=L.latLng(l.lat,l.lng),z=Math.max(S.map.getZoom(),15);
+  if(S.map.getCenter().distanceTo(tgt)<2&&S.map.getZoom()>=15){open();return}
+  S.map.once('moveend',open);
+  S.map.flyTo(tgt,z,{duration:.6});
+}
+function syncMapChips(){
+  const on=$('#mapChips .chip.on');const box=$('#mapChips');if(on&&box.scrollWidth>box.clientWidth)box.scrollTo({left:on.getBoundingClientRect().left-box.getBoundingClientRect().left+box.scrollLeft-12,behavior:'smooth'});
+  $$('#mapChips .chip').forEach(x=>x.classList.toggle('on',x.dataset.cat==='all'?S.mapFilter.size===0:S.mapFilter.has(x.dataset.cat)));
 }
 function showMap(id){
   initMap();
-  setTimeout(()=>{S.map.invalidateSize();if(id&&S.by[id])select(id,true)},60);
+  const isCat=!!(id&&S.cat[id]), isList=!!(id&&S.by[id]);
+  S.mapFilter.clear(); if(isCat)S.mapFilter.add(id);
+  if(isCat||!id){S.q='';$('#mapSearch').value=''}
+  syncMapChips();
+  updateMenuActive('map',id);
+  setTimeout(()=>{
+    S.map.invalidateSize();syncMapChips();
+    if(isList){
+      if(S.mapFilter.size)S.mapFilter.clear();
+      applyMapFilter(false);
+      select(id,true);
+    }else{
+      if(S.sel){S.map.closePopup();setSel(null)}
+      applyMapFilter(true);
+      if(!isCat)S.map.flyTo(PVD,window.innerWidth<900?13:14,{duration:.5});
+    }
+  },80);
+}
+
+/* ---------- MENU ---------- */
+function catCount(cid){return S.L.filter(l=>l.cat===cid).length}
+function menuHTML(){
+  return `<a class="menu-explore" href="#/map"><span class="me-ico">${I.map}</span><span class="me-txt"><b>Explore the map</b><small>All ${S.L.length} listings across Providence</small></span>${I.next}</a>
+   <div class="menu-label">Browse by category</div>
+   <div class="menu-cats">${S.cats.map(c=>`<a class="menu-cat" href="#/map/${c.id}" data-cat="${c.id}" style="--c:${c.color};--ink:${c.ink}"><span class="mc-ico">${catIcon(c.id)}</span><span class="mc-name">${esc(c.label)}</span><span class="mc-count">${catCount(c.id)}</span></a>`).join('')}</div>
+   <div class="menu-label menu-label-go">Go to</div>
+   <div class="menu-links"><a href="#/spotlight">Spotlight</a><a href="#/feed">Feed</a><a href="#/messages">Messages</a></div>`;
+}
+function buildMenus(){$$('[data-menu]').forEach(el=>el.innerHTML=menuHTML())}
+function openDrawer(){const d=$('#drawer');d.classList.add('open');d.setAttribute('aria-hidden','false');$('#drawerBackdrop').hidden=false;$('#menuBtn').setAttribute('aria-expanded','true')}
+function closeDrawer(){const d=$('#drawer');if(!d||!d.classList.contains('open'))return;d.classList.remove('open');d.setAttribute('aria-hidden','true');$('#drawerBackdrop').hidden=true;$('#menuBtn').setAttribute('aria-expanded','false')}
+function updateMenuActive(view,id){
+  const cats=view==='map'?(S.by[id]?[S.by[id].cat]:S.cat[id]?[id]:[]):[];
+  $$('[data-menu] .menu-cat').forEach(a=>a.classList.toggle('on',cats.includes(a.dataset.cat)));
+  $$('[data-menu] .menu-explore').forEach(a=>a.classList.toggle('on',view==='map'&&!id));
 }
 
 /* ---------- FEED ---------- */
@@ -221,6 +274,7 @@ function renderFeed(){
       ${media?`<div class="post-media" style="background-image:${media}"></div>`:''}
       <div class="post-actions"><button class="like${liked?' liked':''}" aria-label="Like">${I.heart}<span>${(p.likes||0)+(liked?1:0)}</span></button>
         <button class="cbtn" aria-label="Comment">${I.chat}<span>${cmts.length}</span></button><span class="spacer"></span>
+        ${a.l?`<button class="onmap-btn" data-act="onmap" data-id="${a.l.id}" title="See ${esc(a.name)} on the map">${I.map}<span>See on map</span></button>`:''}
         <button class="sharebtn" aria-label="Share">${I.share}</button></div>
       <div class="comments">${cmts.slice(-3).map(c=>`<div class="comment"><b>${esc(nameOf(c.by))}</b>${esc(c.text)}</div>`).join('')}
         <form class="c-form" hidden><input placeholder="Add a comment…" maxlength="200"><button class="btn btn-primary">Send</button></form></div>
@@ -352,13 +406,15 @@ function renderSpotlight(){
     return `<div class="slide" data-i="${i}" style="${cvars(l)}"><div class="art" style="background-image:${art('hero-'+l.id,c.color,1400,900)}"></div>
       <span class="kick">${I.star}${esc(f.kicker||'Featured')}</span><h2>${esc(f.headline)}</h2>
       <div class="s-sub"><span class="tag"><i></i>${esc(c.short)}</span><span>${esc(l.name)}</span>${e?`<span class="muted">· ${esc(e.title)} · ${whenLabel(e)}</span>`:`<span class="muted">· ${esc(l.hood)}</span>`}</div>
-      <div class="s-row">${timer}<button class="btn btn-lime" data-act="prof" data-id="${l.id}">View profile</button><button class="btn btn-ghost" data-act="msg" data-id="${l.id}">${I.msg}Message</button></div></div>`}).join('');
+      <div class="s-row">${timer}<button class="btn btn-lime" data-act="prof" data-id="${l.id}">View profile</button><button class="btn btn-ghost" data-act="msg" data-id="${l.id}">${I.msg}Message</button><button class="btn btn-ghost" data-act="onmap" data-id="${l.id}">${I.map}See on map</button></div></div>`}).join('');
+  $('#explore').innerHTML=`<a class="explore-cta" href="#/map"><span class="xc-ico">${I.map}</span><span class="xc-txt"><b>Explore the map</b><small>${S.L.length} local listings · 7 categories · Providence</small></span><span class="xc-go">Open map ${I.next}</span></a>
+    <div class="cat-tiles">${S.cats.map(c=>`<a class="cat-tile" href="#/map/${c.id}" style="--c:${c.color};--ink:${c.ink}"><span class="ct-ico">${catIcon(c.id)}</span><b>${esc(c.label)}</b><small>${catCount(c.id)} on the map</small></a>`).join('')}</div>`;
   $('#hero').style.setProperty('--dur',dur+'s');
   $('#hero').onclick=e=>{const b=e.target.closest('[data-h]');if(e.target.closest('[data-act]'))return;if(b){heroGo(S.heroIdx+(b.dataset.h==='next'?1:-1));return}const r=$('#hero').getBoundingClientRect();heroGo(S.heroIdx+(e.clientX<r.left+r.width/3?-1:1))};
   heroGo(S.heroIdx%feats.length||0);
 
   const featIds=[...new Set([...feats.map(f=>f.listing),...evs.filter(e=>e.featured).map(e=>e.listing)])];
-  $('#featRow').innerHTML=featIds.map(id=>{const l=S.by[id];if(!l)return'';return `<div class="fcard" data-act="prof" data-id="${id}" style="${cvars(l)}"><div class="fa" style="background-image:${art(l.id,C(l).color,340,300)}">${featBadge()}</div><div class="fb"><span class="tag"><i></i>${esc(C(l).short)}</span><b>${esc(l.name)}</b></div></div>`}).join('');
+  $('#featRow').innerHTML=featIds.map(id=>{const l=S.by[id];if(!l)return'';return `<div class="fcard" data-act="prof" data-id="${id}" style="${cvars(l)}"><div class="fa" style="background-image:${art(l.id,C(l).color,340,300)}">${featBadge()}</div><div class="fb"><span class="tag"><i></i>${esc(C(l).short)}</span><b>${esc(l.name)}</b><button class="mini-map" data-act="onmap" data-id="${id}">${I.map}See on map</button></div></div>`}).join('');
 
   const B=[['now','Now','Happening right this minute','#ff2d55'],['tonight','Tonight','Later today','#FFB020'],['weekend','This Weekend','Fri – Sun','#FF3D7F'],['week','This Week','Coming up next','#1A6AFF']];
   const groups={};evs.forEach(e=>{const b=bucket(e);if(b)(groups[b]=groups[b]||[]).push(e)});
@@ -367,7 +423,7 @@ function renderSpotlight(){
     return `<section class="tl-sec" style="--hc:${col}"><div class="tl-head"><h2>${t}</h2><span>${sub} · ${g.length}</span></div><div class="tl-items">${g.map(e=>{const l=S.by[e.listing];if(!l)return'';const v=e.venue&&S.by[e.venue];const live=k==='now';
       return `<div class="ev${e.featured?' is-feat':''}" data-act="prof" data-id="${l.id}" style="${cvars(l)}"><div class="ea" style="background-image:${art('ev-'+e.id,C(l).color,240,240)}"></div>
        <div class="eb"><span class="etime">${live?'Live · until '+fmtTime(e.end):whenLabel(e)}</span><h3>${esc(e.title)}</h3><p>${esc(l.name)}${v?' @ '+esc(v.name):''} · ${esc(e.blurb)}</p>
-       <div class="erow">${e.featured?featBadge():''}${live?`<span class="pill-cd live-cd" data-cd-end="${e.end.getTime()}"></span>`:`<span class="pill-cd" data-cd="${e.s.getTime()}"></span>`}<span class="tag"><i></i>${esc(C(l).short)}</span></div></div></div>`}).join('')}</div></section>`}).join('');
+       <div class="erow">${e.featured?featBadge():''}${live?`<span class="pill-cd live-cd" data-cd-end="${e.end.getTime()}"></span>`:`<span class="pill-cd" data-cd="${e.s.getTime()}"></span>`}<span class="tag"><i></i>${esc(C(l).short)}</span><button class="mini-map" data-act="onmap" data-id="${l.id}">${I.map}See on map</button></div></div></div>`}).join('')}</div></section>`}).join('');
   tick();
 }
 function heroGo(i){
@@ -397,7 +453,7 @@ function renderProfile(id){
     <h1>${esc(l.name)}</h1>
     <div class="prof-sub"><span class="tag"><i></i>${esc(c.label)}</span><span>${I.pin.replace('<svg','<svg style="width:15px;height:15px;vertical-align:-2px"')} ${esc(l.hood)}, Providence</span>${isFeat?featBadge():''}</div>
     <p class="prof-blurb">${esc(l.blurb)}</p>
-    <div class="prof-actions"><button class="btn btn-primary" data-act="msg" data-id="${id}">${I.msg}Message</button><button class="btn btn-ghost" data-act="onmap" data-id="${id}">${I.map}Show on map</button><button class="btn btn-ghost" id="followBtn">${LS.get('follow',{})[id]?'Following ✓':'+ Follow'}</button></div>
+    <div class="prof-actions"><button class="btn btn-primary" data-act="msg" data-id="${id}">${I.msg}Message</button><button class="btn btn-lime" data-act="onmap" data-id="${id}">${I.map}See on map</button><button class="btn btn-ghost" id="followBtn">${LS.get('follow',{})[id]?'Following ✓':'+ Follow'}</button></div>
     <div class="info-grid"><div class="info"><small>Hours</small><b>${esc(l.hours)}</b></div><div class="info"><small>Price</small><b>${esc(l.price||'—')}</b></div><div class="info"><small>Instagram</small><b>@${esc(l.ig)}</b></div><div class="info"><small>Neighborhood</small><b>${esc(l.hood)}</b></div></div>
     <div class="tags">${(l.tags||[]).map(t=>`<span>#${esc(t)}</span>`).join('')}</div>
     ${evs.length?`<h2 class="h-sec">Up<em>coming</em></h2><div class="tl-items" style="--hc:${c.color}">${evs.map(e=>`<div class="ev${e.featured?' is-feat':''}" style="${cvars(l)}"><div class="ea" style="background-image:${art('ev-'+e.id,c.color,240,240)}"></div><div class="eb"><span class="etime">${e.s<=new Date()?'Live now':whenLabel(e)}</span><h3>${esc(e.title)}</h3><p>${esc(e.blurb)}</p><div class="erow">${e.featured?featBadge():''}<span class="pill-cd" ${e.s<=new Date()?`data-cd-end="${e.end.getTime()}"`:`data-cd="${e.s.getTime()}"`}></span></div></div></div>`).join('')}</div>`:''}
