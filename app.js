@@ -157,7 +157,9 @@ async function loadPosts(){
 async function loadEvents(){const since=new Date(Date.now()-24*3600e3).toISOString();const r=await sb.from('events').select('id,host_id,title,description,starts_at,ends_at,venue_name,neighborhood').gte('starts_at',since).order('starts_at').limit(300);if(!r.error)S.dbEvents=r.data||[]}
 async function ensurePerson(uid){if(S.people[uid])return S.people[uid];const r=await sb.from('profiles').select('id,type,display_name,neighborhood,instagram,bio,details,lat,lng,avatar_url,created_at').eq('id',uid).maybeSingle();if(r.data){S.people[uid]=r.data;if(isBiz(r.data.type)&&r.data.lat!=null)upsertListing(profileToListing(r.data))}return r.data}
 function meFromProfile(p,email){return {id:p.id,type:p.type,name:p.display_name,hood:p.neighborhood||'',ig:p.instagram||'',bio:p.bio||'',fields:p.details||{},lat:p.lat,lng:p.lng,avatar_url:p.avatar_url,email,created:p.created_at,listingId:(isBiz(p.type)&&p.lat!=null)?p.id:null}}
-async function onSession(session,force){
+let sessionChain=Promise.resolve();
+function onSession(session,force){return sessionChain=sessionChain.then(()=>doSession(session,force)).catch(e=>console.warn(e))}
+async function doSession(session,force){
   const uid=session?.user?.id||null;
   if(!force&&uid&&S.user&&S.user.id===uid&&S.me){S.user=session.user;return}
   if(!uid&&!S.user&&S.ready)return;
@@ -180,7 +182,7 @@ async function createProfileFromPending(){
   if(!p||!TYPES[p.type])return null;
   const row={id:S.user.id,type:p.type,display_name:String(p.display_name||'').slice(0,80),neighborhood:p.neighborhood||null,instagram:p.instagram||null,bio:p.bio||null,details:p.details||{},lat:isBiz(p.type)?p.lat:null,lng:isBiz(p.type)?p.lng:null};
   const r=await sb.from('profiles').insert(row).select().single();
-  if(r.error){console.warn('profile',r.error.message);return null}
+  if(r.error){if(r.error.code==='23505'){const again=await sb.from('profiles').select('*').eq('id',S.user.id).maybeSingle();return again.data}console.warn('profile',r.error.message);return null}
   try{localStorage.removeItem('movinlocal:pendingProfile')}catch(e){}
   sb.auth.updateUser({data:{pending_profile:null}}).catch(()=>{});
   return r.data;
