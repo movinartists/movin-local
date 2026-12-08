@@ -126,7 +126,7 @@ Promise.all([fetch('listings.json').then(r=>r.json()),fetch('spotlight.json').th
     if(wantReset&&S.user){S.recovery=true;location.hash='#/reset'}
     else if(S.user&&!wantReset){toast('Email confirmed. Welcome!');if(!location.hash||location.hash==='#/spotlight')location.hash='#/account'}
   }
-  S.ready=true;route();
+  S.ready=true;softRoute();
 }).catch(e=>{console.warn(e);document.querySelector('.main').insertAdjacentHTML('afterbegin','<p style="padding:20px">Could not load data. Check your connection and refresh.</p>')});
 
 /* ---------- Supabase data ---------- */
@@ -170,8 +170,10 @@ async function onSession(session,force){
     if(S.me){await Promise.all([loadMine(),loadConversations()]);setupRealtime()}
   }
   refreshAll();
-  if(S.ready)route();
+  if(S.ready)softRoute();
 }
+/* Re-render after data loads, but never wipe a form the visitor is typing in. */
+function softRoute(){const v=(location.hash.replace(/^#\/?/,'')||'spotlight').split('/')[0];if(['signup','login','join','forgot','check-email'].includes(v)&&!S.me&&!S.needsProfile&&$('#view-auth.on form, #view-auth.on .join-card, #view-auth.on .check-card'))return;route()}
 async function createProfileFromPending(){
   const md=S.user.user_metadata||{};let p=md.pending_profile||null;const loc=LS.get('pendingProfile',null);
   if(!p&&loc&&loc.email===S.user.email)p=loc;
