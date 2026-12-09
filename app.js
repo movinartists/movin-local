@@ -160,6 +160,7 @@ function meFromProfile(p,email){return {id:p.id,type:p.type,name:p.display_name,
 let sessionChain=Promise.resolve();
 function onSession(session,force){return sessionChain=sessionChain.then(()=>doSession(session,force)).catch(e=>console.warn(e))}
 async function doSession(session,force){
+  if(!force){const cur=await sb.auth.getSession();session=cur.data.session}
   const uid=session?.user?.id||null;
   if(!force&&uid&&S.user&&S.user.id===uid&&S.me){S.user=session.user;return}
   if(!uid&&!S.user&&S.ready)return;
