@@ -238,8 +238,28 @@ function buildChips(){
     $$('#feedChips .chip').forEach(x=>x.classList.toggle('on',x.dataset.cat===(S.feedFilter||'all')));renderFeed();});
 }
 
+
+/* ---------- GET DIRECTIONS ---------- */
+/* Opens Apple Maps on iPhone/iPad and on Safari for Mac; Google Maps everywhere else. */
+I.dir='<svg viewBox="0 0 24 24"><path d="M21.5 3.5 2.8 10.6l8.1 2.9 2.9 8.1z"/><path d="M10.9 13.5 21.5 3.5"/></svg>';
+const IS_APPLE_MAPS=(()=>{const ua=navigator.userAgent||'',p=navigator.platform||'';
+  const ios=/iP(hone|ad|od)/.test(ua)||(p==='MacIntel'&&navigator.maxTouchPoints>1);
+  const macSafari=/Macintosh/.test(ua)&&/Safari/.test(ua)&&!/Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS/.test(ua);
+  return ios||macSafari})();
+function dirDest(l){
+  if(!l)return '';
+  const lat=Number(l.lat),lng=Number(l.lng);
+  if(l.lat!=null&&l.lng!=null&&l.lat!==''&&l.lng!==''&&Number.isFinite(lat)&&Number.isFinite(lng)&&!(lat===0&&lng===0))return lat+','+lng;
+  const a=(l.extras||[]).find(x=>/^address$/i.test(x[0]));
+  const addr=(l.address||(a&&a[1])||'').toString().trim();
+  return addr?addr+(addr.toLowerCase().includes('providence')?'':', Providence, RI'):'';
+}
+function dirURL(dest){const d=encodeURIComponent(dest);return IS_APPLE_MAPS?`https://maps.apple.com/?daddr=${d}&dirflg=d`:`https://www.google.com/maps/dir/?api=1&destination=${d}`}
+function dirBtn(l,cls){const dest=dirDest(l);if(!dest)return'';
+  return `<a class="${cls} dir-btn" href="${esc(dirURL(dest))}" target="_blank" rel="noopener noreferrer" data-dir="1" aria-label="Get directions to ${esc(l.name)}" title="Get directions to ${esc(l.name)}">${I.dir}<span>Get directions</span></a>`}
+
 /* ---------- MAP ---------- */
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;e.preventDefault();
+document.addEventListener('click',e=>{if(e.target.closest('[data-dir]'))return;const b=e.target.closest('[data-act]');if(!b)return;e.preventDefault();
     const id=b.dataset.id;if(b.dataset.act==='msg')location.hash='#/messages/'+id;else if(b.dataset.act==='prof')location.hash='#/p/'+id;else if(b.dataset.act==='onmap'){const onMapView=$('#view-map').classList.contains('on');const same=onMapView&&S.sel===id&&S.markers[id]&&S.markers[id].isPopupOpen();closeDrawer();if(same||(onMapView&&decodeURIComponent(location.hash).replace(/^#\/?/,'')==='map/'+id)){if(S.map)select(id,true)}else location.hash='#/map/'+id}});
 
 const PVD=[41.8236,-71.4222];
@@ -265,7 +285,7 @@ function popupHTML(l){const c=C(l);return `<div class="pop">
   <div class="pop-art" style="background-image:${art(l.id,c.color,520,220)}"><span class="tag" style="${cvars(l)}"><i></i>${esc(c.short)}</span></div>
   <div class="pop-body">${l.example?'<span class="ex-pill">Example listing</span>':''}<h3>${esc(l.name)}</h3><p>${esc(l.blurb)}</p>
    <div class="pop-info"><span>${I.pin}${esc(l.hood)}</span><span>${I.clock}${esc(l.hours)}</span>${l.ig?`<span>${I.ig}@${esc(l.ig)}</span>`:''}</div>
-   <div class="pop-actions"><button class="btn btn-primary" data-act="msg" data-id="${l.id}">${I.msg}Message</button><button class="btn btn-ghost" data-act="prof" data-id="${l.id}">View profile</button></div></div></div>`}
+   <div class="pop-actions"><button class="btn btn-primary" data-act="msg" data-id="${l.id}">${I.msg}Message</button><button class="btn btn-ghost" data-act="prof" data-id="${l.id}">View profile</button>${dirBtn(l,'btn btn-ghost')}</div></div></div>`}
 function matches(l){
   if(S.mapFilter.size&&!S.mapFilter.has(l.cat))return false;
   if(!S.q)return true;
@@ -587,16 +607,16 @@ function renderSpotlight(){
     return `<div class="slide" data-i="${i}" style="${cvars(l)}"><div class="art" style="background-image:${art('hero-'+l.id,c.color,1400,900)}"></div>
       <span class="kick">${I.star}${esc(f.kicker||'Featured')}</span><h2>${esc(f.headline)}</h2>
       <div class="s-sub"><span class="tag"><i></i>${esc(c.short)}</span><span>${esc(l.name)}</span>${e?`<span class="muted">· ${esc(e.title)} · ${whenLabel(e)}</span>`:`<span class="muted">· ${esc(l.hood)}</span>`}</div>
-      <div class="s-row">${timer}<button class="btn btn-lime" data-act="prof" data-id="${l.id}">View profile</button><button class="btn btn-ghost" data-act="msg" data-id="${l.id}">${I.msg}Message</button><button class="btn btn-ghost" data-act="onmap" data-id="${l.id}">${I.map}See on map</button></div></div>`}).join('');
+      <div class="s-row">${timer}<button class="btn btn-lime" data-act="prof" data-id="${l.id}">View profile</button><button class="btn btn-ghost" data-act="msg" data-id="${l.id}">${I.msg}Message</button><button class="btn btn-ghost" data-act="onmap" data-id="${l.id}">${I.map}See on map</button>${dirBtn((e&&e.venue&&S.by[e.venue])||l,'btn btn-ghost')}</div></div>`}).join('');
   $('#explore').innerHTML=`<a class="explore-cta" href="#/map"><span class="xc-ico">${I.map}</span><span class="xc-txt"><b>Explore the map</b><small>${S.L.length} local listings · 7 categories · Providence</small></span><span class="xc-go">Open map ${I.next}</span></a>
     <div class="cat-tiles">${S.cats.map(c=>`<a class="cat-tile" href="#/map/${c.id}" style="--c:${c.color};--ink:${c.ink}"><span class="ct-ico">${catIcon(c.id)}</span><b>${esc(c.label)}</b><small>${catCount(c.id)} on the map</small></a>`).join('')}</div>`;
   $('#forYou').innerHTML=forYouHTML();
   $('#hero').style.setProperty('--dur',dur+'s');
-  $('#hero').onclick=e=>{const b=e.target.closest('[data-h]');if(e.target.closest('[data-act]'))return;if(b){heroGo(S.heroIdx+(b.dataset.h==='next'?1:-1));return}const r=$('#hero').getBoundingClientRect();heroGo(S.heroIdx+(e.clientX<r.left+r.width/3?-1:1))};
+  $('#hero').onclick=e=>{if(e.target.closest('[data-dir]'))return;const b=e.target.closest('[data-h]');if(e.target.closest('[data-act]'))return;if(b){heroGo(S.heroIdx+(b.dataset.h==='next'?1:-1));return}const r=$('#hero').getBoundingClientRect();heroGo(S.heroIdx+(e.clientX<r.left+r.width/3?-1:1))};
   heroGo(S.heroIdx%feats.length||0);
 
   const featIds=[...new Set([...feats.map(f=>f.listing),...evs.filter(e=>e.featured).map(e=>e.listing)])];
-  $('#featRow').innerHTML=featIds.map(id=>{const l=S.by[id];if(!l)return'';return `<div class="fcard" data-act="prof" data-id="${id}" style="${cvars(l)}"><div class="fa" style="background-image:${art(l.id,C(l).color,340,300)}">${featBadge()}</div><div class="fb"><span class="tag"><i></i>${esc(C(l).short)}</span><b>${esc(l.name)}</b><button class="mini-map" data-act="onmap" data-id="${id}">${I.map}See on map</button></div></div>`}).join('');
+  $('#featRow').innerHTML=featIds.map(id=>{const l=S.by[id];if(!l)return'';return `<div class="fcard" data-act="prof" data-id="${id}" style="${cvars(l)}"><div class="fa" style="background-image:${art(l.id,C(l).color,340,300)}">${featBadge()}</div><div class="fb"><span class="tag"><i></i>${esc(C(l).short)}</span><b>${esc(l.name)}</b><button class="mini-map" data-act="onmap" data-id="${id}">${I.map}See on map</button>${dirBtn(l,'mini-map')}</div></div>`}).join('');
 
   const B=[['now','Now','Happening right this minute','#ff2d55'],['tonight','Tonight','Later today','#FFB020'],['weekend','This Weekend','Fri – Sun','#FF3D7F'],['week','This Week','Coming up next','#1A6AFF']];
   const groups={};evs.forEach(e=>{const b=bucket(e);if(b)(groups[b]=groups[b]||[]).push(e)});
@@ -605,7 +625,7 @@ function renderSpotlight(){
     return `<section class="tl-sec" style="--hc:${col}"><div class="tl-head"><h2>${t}</h2><span>${sub} · ${g.length}</span></div><div class="tl-items">${g.map(e=>{const l=S.by[e.listing];if(!l)return'';const v=e.venue&&S.by[e.venue];const live=k==='now';
       return `<div class="ev${e.featured?' is-feat':''}" data-act="prof" data-id="${l.id}" style="${cvars(l)}"><div class="ea" style="background-image:${art('ev-'+e.id,C(l).color,240,240)}"></div>
        <div class="eb"><span class="etime">${live?'Live · until '+fmtTime(e.end):whenLabel(e)}</span><h3>${esc(e.title)}</h3><p>${esc(l.name)}${v?' @ '+esc(v.name):''} · ${esc(e.blurb)}</p>
-       <div class="erow">${e.featured?featBadge():''}${live?`<span class="pill-cd live-cd" data-cd-end="${e.end.getTime()}"></span>`:`<span class="pill-cd" data-cd="${e.s.getTime()}"></span>`}<span class="tag"><i></i>${esc(C(l).short)}</span><button class="mini-map" data-act="onmap" data-id="${l.id}">${I.map}See on map</button></div></div></div>`}).join('')}</div></section>`}).join('');
+       <div class="erow">${e.featured?featBadge():''}${live?`<span class="pill-cd live-cd" data-cd-end="${e.end.getTime()}"></span>`:`<span class="pill-cd" data-cd="${e.s.getTime()}"></span>`}<span class="tag"><i></i>${esc(C(l).short)}</span><button class="mini-map" data-act="onmap" data-id="${l.id}">${I.map}See on map</button>${dirBtn(v||l,'mini-map')}</div></div></div>`}).join('')}</div></section>`}).join('');
   tick();
 }
 function heroGo(i){
@@ -637,7 +657,7 @@ function renderProfile(id){
     <div class="prof-sub"><span class="tag"><i></i>${esc(c.label)}</span><span>${I.pin.replace('<svg','<svg style="width:15px;height:15px;vertical-align:-2px"')} ${esc(l.hood)}, Providence</span>${isFeat?featBadge():''}${l.example?'<span class="ex-pill">Example listing</span>':'<span class="feat-badge own">Member</span>'}${mine?'<span class="feat-badge own">Your listing</span>':''}</div>
     ${l.example?`<div class="ex-note">${I.warn}<div><b>Example listing.</b><span>Invented to show how Movin' Local looks. Real members' pins appear on the map alongside these.</span></div></div>`:''}
     <p class="prof-blurb">${esc(l.blurb)}</p>
-    <div class="prof-actions">${mine?'':`<button class="btn btn-primary" data-act="msg" data-id="${id}">${I.msg}Message</button>`}<button class="btn btn-lime" data-act="onmap" data-id="${id}">${I.map}See on map</button>${mine?'':`<button class="btn btn-ghost" id="followBtn">${S.follows.has(id)?'Following ✓':'+ Follow'}</button><button class="btn btn-ghost" id="saveBtn">${I.bookmark}<span>${S.saved.has(id)?'Saved':'Save'}</span></button>`}${mine?`<a class="btn btn-ghost" href="#/account/edit">${I.edit}Edit profile</a>`:''}</div>
+    <div class="prof-actions">${mine?'':`<button class="btn btn-primary" data-act="msg" data-id="${id}">${I.msg}Message</button>`}<button class="btn btn-lime" data-act="onmap" data-id="${id}">${I.map}See on map</button>${dirBtn(l,'btn btn-ghost')}${mine?'':`<button class="btn btn-ghost" id="followBtn">${S.follows.has(id)?'Following ✓':'+ Follow'}</button><button class="btn btn-ghost" id="saveBtn">${I.bookmark}<span>${S.saved.has(id)?'Saved':'Save'}</span></button>`}${mine?`<a class="btn btn-ghost" href="#/account/edit">${I.edit}Edit profile</a>`:''}</div>
     <div class="info-grid"><div class="info"><small>Hours</small><b>${esc(l.hours)}</b></div><div class="info"><small>Price</small><b>${esc(l.price||'—')}</b></div><div class="info"><small>Instagram</small><b>${l.ig?'@'+esc(l.ig):'—'}</b></div><div class="info"><small>Neighborhood</small><b>${esc(l.hood)}</b></div></div>
     ${(l.extras&&l.extras.length)?`<div class="info-grid extra">${l.extras.map(([k,v])=>`<div class="info"><small>${esc(k)}</small><b>${/^https?:\/\//.test(v)?`<a class="lnk" href="${esc(v)}" target="_blank" rel="noopener nofollow ugc">${esc(v.replace(/^https?:\/\//,''))}</a>`:esc(v)}</b></div>`).join('')}</div>`:''}
     <div class="tags">${(l.tags||[]).map(t=>`<span>#${esc(t)}</span>`).join('')}</div>
@@ -975,7 +995,7 @@ function forYouHTML(){
   if(!ints.length)return `<h2 class="h-sec">For <em>you</em></h2><div class="empty-res">Pick a few interests to personalize this row. <a class="lnk" href="#/account/edit">Choose interests</a></div>`;
   const picks=S.L.filter(l=>ints.includes(l.cat)&&!isMine(l.id)).sort((x,y)=>(fo.has(y.id)?1:0)-(fo.has(x.id)?1:0)||(y.real?1:0)-(x.real?1:0)||hash(a.id+x.id)-hash(a.id+y.id)).slice(0,10);
   return `<h2 class="h-sec">For <em>you, ${esc(a.name.split(' ')[0])}</em></h2><p class="muted small foryou-sub">Picked from your interests: ${ints.map(i=>esc(S.cat[i]?.label||i)).join(', ')}</p>
-   <div class="feat-row">${picks.map(l=>{const ev=evs.find(e=>e.listing===l.id);return `<div class="fcard" data-act="prof" data-id="${l.id}" style="${cvars(l)}"><div class="fa" style="background-image:${art(l.id,C(l).color,340,300)}">${fo.has(l.id)?'<span class="feat-badge">Following</span>':l.example?'<span class="ex-pill on-art">Example</span>':''}</div><div class="fb"><span class="tag"><i></i>${esc(C(l).short)}</span><b>${esc(l.name)}</b>${ev?`<small class="muted">${esc(ev.title)} · ${whenLabel(ev)}</small>`:`<small class="muted">${esc(l.hood)}</small>`}<button class="mini-map" data-act="onmap" data-id="${l.id}">${I.map}See on map</button></div></div>`}).join('')}</div>`;
+   <div class="feat-row">${picks.map(l=>{const ev=evs.find(e=>e.listing===l.id);return `<div class="fcard" data-act="prof" data-id="${l.id}" style="${cvars(l)}"><div class="fa" style="background-image:${art(l.id,C(l).color,340,300)}">${fo.has(l.id)?'<span class="feat-badge">Following</span>':l.example?'<span class="ex-pill on-art">Example</span>':''}</div><div class="fb"><span class="tag"><i></i>${esc(C(l).short)}</span><b>${esc(l.name)}</b>${ev?`<small class="muted">${esc(ev.title)} · ${whenLabel(ev)}</small>`:`<small class="muted">${esc(l.hood)}</small>`}<button class="mini-map" data-act="onmap" data-id="${l.id}">${I.map}See on map</button>${dirBtn(l,'mini-map')}</div></div>`}).join('')}</div>`;
 }
 
 })();
